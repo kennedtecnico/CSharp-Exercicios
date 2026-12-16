@@ -1,11 +1,19 @@
-// Características e comportamentos comuns aos dois braços
+// Classe abstrata que contém as características e comportamentos comuns aos dois braços do drone.
 public abstract class Braco
 {
     public bool EmAtividade { get; protected set; } = false;
     public bool Ocupado { get; protected set; } = false;
     public bool CotoveloContraido { get; protected set; } = false;
     public int AnguloPulso { get; protected set; } = 0;
+    private readonly Drone _drone;
 
+    // Recebe a referência do drone para que o braço possa consultar seu estado.
+    protected Braco (Drone drone)
+    {
+        _drone = drone;
+    }
+
+    // Verifica se o braço está em atividade antes de realizar uma operação.
     protected void ValidarAtividade()
     {
         if (EmAtividade == false)
@@ -14,6 +22,7 @@ public abstract class Braco
         }
     }
 
+    // Verifica se o cotovelo do braço está contraído.
     protected void ValidarCotoveloContraido()
     {
         if (CotoveloContraido == false)
@@ -22,6 +31,7 @@ public abstract class Braco
         }
     }
 
+    // Verifica se o cotovelo do braço está em repouso.
     protected void ValidarCotoveloEmRepouso()
     {
         if (CotoveloContraido == true)
@@ -30,6 +40,7 @@ public abstract class Braco
         }
     }
 
+    // Verifica se o braço está segurando um objeto.
     protected void ValidarOcupado()
     {
         if (Ocupado == false)
@@ -38,6 +49,7 @@ public abstract class Braco
         }
     }
 
+    // Verifica se o braço está livre para realizar uma operação.
     protected void ValidarDesocupado()
     {
         if (Ocupado == true)
@@ -46,11 +58,21 @@ public abstract class Braco
         }
     }
     
-    
+    // Ativa o braço somente quando o drone estiver parado e próximo de um objeto.
     public void Ativar()
     {
+        if (_drone.Velocidade > 0)
+        {
+            throw new InvalidOperationException("O drone está em movimento");
+        }
+        if (_drone.ProximoObjeto == false)
+        {
+            throw new InvalidOperationException("O drone está distante de um objeto");
+        }
         EmAtividade = true;
     }
+
+    // Coloca o braço em repouso somente quando estiver desocupado.
     public void Repousar()
     {
         ValidarDesocupado();
@@ -58,18 +80,21 @@ public abstract class Braco
         
     }
 
+    // Contrai o cotovelo quando o braço estiver em atividade.
     public void ContrairCotovelo()
     {
         ValidarAtividade();
         CotoveloContraido = true;
     }
 
+    // Coloca o cotovelo em repouso quando o braço estiver em atividade.
     public void RepousarCotovelo()
     {
         ValidarAtividade();
         CotoveloContraido = false;
     }
 
+    // Altera o ângulo do pulso, respeitando os limites de 0 a 360 graus.
     public void AlterarAnguloPulso(int anguloPulsoDesejado)
     {
         if (anguloPulsoDesejado < 0 || anguloPulsoDesejado > 360)
@@ -80,6 +105,7 @@ public abstract class Braco
         AnguloPulso = anguloPulsoDesejado;
     }
 
+    // Aumenta o ângulo do pulso em 5 graus, respeitando a rotação circular.
     public void GirarPulsoPositivo()
     {
         int novoAnguloPulso = AnguloPulso;
@@ -92,6 +118,7 @@ public abstract class Braco
         AlterarAnguloPulso(novoAnguloPulso);
     }
 
+    // Diminui o ângulo do pulso em 5 graus, respeitando a rotação circular.
     public void GirarPulsoNegativo()
     {
         int novoAnguloPulso = AnguloPulso;
@@ -104,6 +131,7 @@ public abstract class Braco
         AlterarAnguloPulso(novoAnguloPulso);
     }
 
+    // Permite pegar um objeto quando o braço estiver ativo, desocupado e com o cotovelo contraído.
     public void Pegar()
     {
         ValidarAtividade();
@@ -112,11 +140,13 @@ public abstract class Braco
         Ocupado = true;
     }
 
+    // Armazena o objeto no recipiente do drone e deixa o braço desocupado.
     public void Armazenar()
     {
         ValidarAtividade();
         ValidarCotoveloEmRepouso();
         ValidarOcupado();
+        _drone.ArmazenarObjeto();
         Ocupado = false;
     }
 
