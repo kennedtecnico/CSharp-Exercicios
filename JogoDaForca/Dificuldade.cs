@@ -1,3 +1,4 @@
+// Classe que reúne as características comuns aos níveis de dificuldade do jogo.
 public class Dificuldade
 {
     public string Nome { get; private set; }

@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using System.Linq;
 
-// Ler o arquivo .CSV
+// Realiza a leitura do arquivo CSV e armazena as palavras e suas categorias em uma lista.
 static List<Palavra> LerArquivo()
 {
     try
@@ -51,7 +51,7 @@ if (palavras.Count == 0)
 // Caso contrário, executa SortearPalavra() passando a lista preenchida
 Palavra palavraSorteada = SortearPalavra(palavras);
 
-//Sortear as palavras que estao no arquivo .CSV
+// Sorteia uma categoria e depois sorteia uma palavra pertencente a categoria selecionada.
 static Palavra SortearPalavra(List<Palavra> palavras)
 {
     Random random = new Random();
@@ -67,7 +67,7 @@ static Palavra SortearPalavra(List<Palavra> palavras)
     return palavraSorteada;
 }
     
-//Iniciar o jogo, solictando nome e dificuldade
+// Apresenta o jogo, solicita o nome do jogador e permite selecionar a dificuldade.
 static void IniciarJogo(Palavra palavraSorteada)
 {
     Console.WriteLine("================================");
@@ -90,6 +90,7 @@ static void IniciarJogo(Palavra palavraSorteada)
         string dificuldade = Console.ReadLine();
         Console.WriteLine("___________________________________________");
 
+        // Verifica se a dificuldade informada pelo jogador é válida.
         if (int.TryParse(dificuldade, out tentativa))
         {
             if (tentativa >= 1 && tentativa <= 3)
@@ -111,6 +112,7 @@ static void IniciarJogo(Palavra palavraSorteada)
         
     }
 
+    // Define a dificuldade do jogo de acordo com a opção selecionada pelo jogador.
     Dificuldade dificuldadeSelecionada = tentativa switch
     {
         1 => new Facil(),
@@ -127,6 +129,7 @@ static void IniciarJogo(Palavra palavraSorteada)
 
     Console.WriteLine("___________________________________________");
 
+    // Oculta os caracteres da palavra sorteada que o jogador precisa descobrir.
     char[] palavraOculta = new char[qnt];
     for (int i = 0; i < qnt; i++)
     {
@@ -147,7 +150,7 @@ static void IniciarJogo(Palavra palavraSorteada)
 
 IniciarJogo(palavraSorteada);
 
-//Remover a acentuação das palavras
+// Remove os acentos da palavra para facilitar a comparação das letras.
 static string removerAcentos(string letraDigitada)
 {
     string normalizado = letraDigitada.Normalize(NormalizationForm.FormD);
@@ -162,6 +165,7 @@ static string removerAcentos(string letraDigitada)
     return sb.ToString().Normalize(NormalizationForm.FormC);
 }
 
+// Padroniza a letra informada pelo jogador para realizar a comparação com a palavra sorteada.
 static char NormalizarLetra(char letra)
 {
     string letraNormalizada = removerAcentos(letra.ToString()).ToUpper();
@@ -169,7 +173,7 @@ static char NormalizarLetra(char letra)
 
 }
 
-//Metodo utilizado para fazer o jogo funcionar
+// Controla o funcionamento do jogo, verificando as letras informadas, os acertos e as tentativas restantes.
 static void Jogar(Palavra palavraSorteada, char[] palavraOculta, int tentativas, string nome)
 {
     
@@ -184,6 +188,7 @@ static void Jogar(Palavra palavraSorteada, char[] palavraOculta, int tentativas,
 
         Console.WriteLine("\nDigite uma letra ou número:");
         char teclaDigitada = Console.ReadKey().KeyChar;
+        // Verifica se o jogador informou um caractere válido, podendo ser uma letra ou um número.
         if (!char.IsLetterOrDigit(teclaDigitada))
         {
             Console.WriteLine("\nDigite somente letras e números.");
@@ -203,7 +208,8 @@ static void Jogar(Palavra palavraSorteada, char[] palavraOculta, int tentativas,
         {
             letrasUtilizadas.Add(letraDigitada);
         }
-        
+
+        // Percorre a palavra sorteada para verificar se o caractere informado está presente.
         foreach (char letras in palavraSorteada.Nome)
         {
             if (NormalizarLetra(letraDigitada) == NormalizarLetra(letras))
@@ -224,7 +230,7 @@ static void Jogar(Palavra palavraSorteada, char[] palavraOculta, int tentativas,
         }
 
         
-
+        // Revela os caracteres da palavra que correspondem à tentativa do jogador.
         for (int i = 0; i < palavraSorteada.Nome.Length; i++)
         {
             if (NormalizarLetra(palavraSorteada.Nome[i]) == NormalizarLetra(letraDigitada))
@@ -250,6 +256,7 @@ static void Jogar(Palavra palavraSorteada, char[] palavraOculta, int tentativas,
     }
 }
 
+// Exibe o placar com os resultados das partidas realizadas.
 static void ExibirPlacar(int tentativas, int tentativasUtilizadas, char[] palavraOculta, List<char> letrasUtilizadas)
 {
     Console.WriteLine("--- PLACAR ---");
